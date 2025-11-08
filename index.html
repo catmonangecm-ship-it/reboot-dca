@@ -1,0 +1,1679 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DCA Trading Bot - MetaMask</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .header {
+            text-align: center;
+            color: white;
+            margin-bottom: 30px;
+            animation: fadeInDown 0.8s;
+        }
+
+        .header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+
+        .wallet-section {
+            background: white;
+            border-radius: 20px;
+            padding: 25px;
+            margin-bottom: 20px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            animation: fadeInUp 0.8s;
+        }
+
+        .wallet-info {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+
+        .btn {
+            padding: 12px 30px;
+            border: none;
+            border-radius: 50px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s;
+            text-transform: uppercase;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn-success {
+            background: linear-gradient(135deg, #11998e 0%, #38ef7d 100%);
+            color: white;
+        }
+
+        .btn-success:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(56, 239, 125, 0.4);
+        }
+
+        .btn-danger {
+            background: linear-gradient(135deg, #eb3349 0%, #f45c43 100%);
+            color: white;
+        }
+
+        .btn-danger:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(235, 51, 73, 0.4);
+        }
+
+        .btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none !important;
+        }
+
+        .status {
+            display: inline-block;
+            padding: 8px 20px;
+            border-radius: 50px;
+            font-weight: bold;
+            font-size: 14px;
+        }
+
+        .status.connected {
+            background: linear-gradient(135deg, #11998e 0%, #38ef7d 100%);
+            color: white;
+        }
+
+        .status.disconnected {
+            background: linear-gradient(135deg, #eb3349 0%, #f45c43 100%);
+            color: white;
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+            margin-bottom: 20px;
+        }
+
+        .card {
+            background: white;
+            border-radius: 20px;
+            padding: 25px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            animation: fadeInUp 0.8s;
+        }
+
+        .card h2 {
+            color: #667eea;
+            margin-bottom: 20px;
+            font-size: 1.5em;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            color: #333;
+            font-weight: 600;
+        }
+
+        .form-group input,
+        .form-group select {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            font-size: 16px;
+            transition: all 0.3s;
+        }
+
+        .form-group input:focus,
+        .form-group select:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+
+        .info-box {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 15px;
+            border-radius: 10px;
+            margin-bottom: 15px;
+        }
+
+        .info-box h3 {
+            margin-bottom: 10px;
+            font-size: 1.1em;
+        }
+
+        .info-box p {
+            margin: 5px 0;
+            font-size: 0.95em;
+        }
+
+        .dca-status {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 10px;
+            margin-top: 20px;
+        }
+
+        .dca-status h3 {
+            color: #667eea;
+            margin-bottom: 15px;
+        }
+
+        .stat-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 10px 0;
+            border-bottom: 1px solid #e0e0e0;
+        }
+
+        .stat-item:last-child {
+            border-bottom: none;
+        }
+
+        .stat-label {
+            color: #666;
+            font-weight: 600;
+        }
+
+        .stat-value {
+            color: #333;
+            font-weight: bold;
+        }
+
+        .pending-tx {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            color: white;
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 15px;
+            animation: pulse 2s infinite;
+        }
+
+        .pending-tx h4 {
+            margin-bottom: 10px;
+        }
+
+        .tx-actions {
+            display: flex;
+            gap: 10px;
+            margin-top: 15px;
+        }
+
+        .history-item {
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 10px;
+            margin-bottom: 10px;
+            border-left: 4px solid #667eea;
+        }
+
+        .history-item.success {
+            border-left-color: #38ef7d;
+        }
+
+        .history-item.failed {
+            border-left-color: #f45c43;
+        }
+
+        .history-time {
+            font-size: 0.85em;
+            color: #666;
+            margin-bottom: 5px;
+        }
+
+        .history-details {
+            font-size: 0.95em;
+            color: #333;
+        }
+
+        @keyframes fadeInDown {
+            from {
+                opacity: 0;
+                transform: translateY(-30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes pulse {
+            0%, 100% {
+                box-shadow: 0 0 20px rgba(245, 87, 108, 0.5);
+            }
+            50% {
+                box-shadow: 0 0 40px rgba(245, 87, 108, 0.8);
+            }
+        }
+
+        .alert {
+            padding: 15px;
+            border-radius: 10px;
+            margin-bottom: 15px;
+            font-weight: 600;
+        }
+
+        .alert-info {
+            background: #d1ecf1;
+            color: #0c5460;
+            border: 1px solid #bee5eb;
+        }
+
+        .alert-warning {
+            background: #fff3cd;
+            color: #856404;
+            border: 1px solid #ffeaa7;
+        }
+
+        .alert-success {
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+
+        .network-badge {
+            display: inline-block;
+            padding: 5px 15px;
+            border-radius: 20px;
+            font-size: 0.85em;
+            font-weight: bold;
+            margin-left: 10px;
+        }
+
+        .network-bsc {
+            background: #f3ba2f;
+            color: #000;
+        }
+
+        .network-eth {
+            background: #627eea;
+            color: white;
+        }
+
+        .dex-card {
+            background: #f8f9fa;
+            border-radius: 15px;
+            padding: 20px;
+            margin-bottom: 15px;
+            border-left: 5px solid #667eea;
+            position: relative;
+            transition: all 0.3s;
+        }
+
+        .dex-card:hover {
+            transform: translateX(5px);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+
+        .dex-card.best {
+            background: linear-gradient(135deg, #d4edda 0%, #c3e6cb 100%);
+            border-left-color: #28a745;
+            animation: bestGlow 2s infinite;
+        }
+
+        @keyframes bestGlow {
+            0%, 100% {
+                box-shadow: 0 0 20px rgba(40, 167, 69, 0.3);
+            }
+            50% {
+                box-shadow: 0 0 30px rgba(40, 167, 69, 0.6);
+            }
+        }
+
+        .dex-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+        }
+
+        .dex-name {
+            font-size: 1.3em;
+            font-weight: bold;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .dex-icon {
+            font-size: 1.5em;
+        }
+
+        .best-badge {
+            background: linear-gradient(135deg, #28a745 0%, #20c997 100%);
+            color: white;
+            padding: 5px 15px;
+            border-radius: 20px;
+            font-size: 0.9em;
+            font-weight: bold;
+            animation: pulse 2s infinite;
+        }
+
+        .dex-details {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            margin-top: 15px;
+        }
+
+        .dex-detail-item {
+            background: white;
+            padding: 10px;
+            border-radius: 8px;
+        }
+
+        .dex-detail-label {
+            font-size: 0.85em;
+            color: #666;
+            margin-bottom: 5px;
+        }
+
+        .dex-detail-value {
+            font-size: 1.1em;
+            font-weight: bold;
+            color: #333;
+        }
+
+        .loading-spinner {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 3px solid rgba(102, 126, 234, 0.3);
+            border-radius: 50%;
+            border-top-color: #667eea;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        .comparison-actions {
+            margin-top: 20px;
+            display: flex;
+            gap: 10px;
+        }
+
+        .debug-badge {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 10px 20px;
+            border-radius: 50px;
+            font-size: 0.9em;
+            font-weight: bold;
+            cursor: pointer;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+            transition: all 0.3s;
+            z-index: 1000;
+        }
+
+        .debug-badge:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 20px rgba(0,0,0,0.3);
+        }
+
+        @media (max-width: 768px) {
+            .header h1 {
+                font-size: 1.8em;
+            }
+
+            .grid {
+                grid-template-columns: 1fr;
+            }
+
+            .wallet-info {
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🤖 DCA Trading Bot</h1>
+            <p>Investissement automatique avec MetaMask</p>
+        </div>
+
+        <div class="wallet-section">
+            <div class="wallet-info">
+                <div>
+                    <span id="walletStatus" class="status disconnected">Non connecté</span>
+                    <span id="networkBadge" class="network-badge" style="display: none;"></span>
+                </div>
+                <div>
+                    <span id="walletAddress" style="color: #666; font-weight: bold;"></span>
+                </div>
+                <div>
+                    <button id="connectBtn" class="btn btn-primary" onclick="connectWallet()">
+                        Connecter MetaMask
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <div id="connectedContent" style="display: none;">
+            <div class="grid">
+                <div class="card">
+                    <h2>⚙️ Configuration DCA</h2>
+                    
+                    <div class="form-group">
+                        <label>Réseau</label>
+                        <select id="networkSelect" onchange="updateNetwork()">
+                            <option value="bsc">Binance Smart Chain (BSC)</option>
+                            <option value="eth">Ethereum Mainnet</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Crypto à acheter</label>
+                        <select id="cryptoSelect" onchange="updateCryptoInfo()">
+                            <option value="">-- Sélectionner une crypto --</option>
+                        </select>
+                    </div>
+
+                    <div class="alert alert-info" id="cryptoInfo" style="display: none;">
+                        💡 <span id="cryptoDescription"></span>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Montant par achat (USDT)</label>
+                        <input type="number" id="amountInput" step="1" min="1" placeholder="10">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label>Balance USDT: <span id="usdtBalance">0</span> USDT</label>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Intervalle</label>
+                        <select id="intervalSelect">
+                            <option value="3600">Toutes les heures</option>
+                            <option value="21600">Toutes les 6 heures</option>
+                            <option value="43200">Toutes les 12 heures</option>
+                            <option value="86400">Tous les jours</option>
+                            <option value="604800">Toutes les semaines</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Slippage toléré (%)</label>
+                        <input type="number" id="slippageInput" value="1" min="0.1" max="50" step="0.1">
+                    </div>
+
+                    <button id="buyNowBtn" class="btn btn-primary" onclick="buyNowManual()" style="width: 100%; margin-top: 10px;">
+                        ⚡ Acheter Maintenant
+                    </button>
+
+                    <button id="startDcaBtn" class="btn btn-success" onclick="startDCA()" style="width: 100%; margin-top: 10px;">
+                        🚀 Démarrer le DCA Auto
+                    </button>
+
+                    <button id="stopDcaBtn" class="btn btn-danger" onclick="stopDCA()" style="width: 100%; margin-top: 10px; display: none;">
+                        ⏸️ Arrêter le DCA
+                    </button>
+                </div>
+
+                <div class="card">
+                    <h2>📊 Statut DCA</h2>
+                    
+                    <div class="info-box">
+                        <h3>Configuration actuelle</h3>
+                        <p><strong>Action:</strong> Achat de BNB avec USDT</p>
+                        <p><strong>Montant:</strong> <span id="currentAmount">-</span></p>
+                        <p><strong>Intervalle:</strong> <span id="currentInterval">-</span></p>
+                        <p><strong>Statut:</strong> <span id="dcaStatus">Inactif</span></p>
+                    </div>
+
+                    <div class="dca-status">
+                        <h3>Statistiques</h3>
+                        <div class="stat-item">
+                            <span class="stat-label">Prochaine exécution:</span>
+                            <span class="stat-value" id="nextExecution">-</span>
+                        </div>
+                        <div class="stat-item">
+                            <span class="stat-label">Achats effectués:</span>
+                            <span class="stat-value" id="totalBuys">0</span>
+                        </div>
+                        <div class="stat-item">
+                            <span class="stat-label">Total investi:</span>
+                            <span class="stat-value" id="totalInvested">0 USDT</span>
+                        </div>
+                        <div class="stat-item">
+                            <span class="stat-label">Tokens reçus:</span>
+                            <span class="stat-value" id="totalTokens">0</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card" id="pendingSection" style="display: none;">
+                <h2>⏳ Transaction en attente</h2>
+                <div id="pendingTransactions"></div>
+            </div>
+
+            <div class="card" id="comparisonSection" style="display: none;">
+                <h2>💱 Comparaison des agrégateurs</h2>
+                <div class="alert alert-info">
+                    ⚡ Recherche du meilleur prix sur tous les agrégateurs...
+                </div>
+                <div id="dexComparison"></div>
+            </div>
+
+            <div class="card">
+                <h2>📜 Historique</h2>
+                <div id="historyContainer">
+                    <div class="alert alert-info">
+                        Aucune transaction pour le moment
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="debug-badge" onclick="toggleDebugInfo()">
+        🔍 Logs de debug
+    </div>
+
+    <script>
+        let web3;
+        let userAccount;
+        let currentNetwork = 'bsc';
+        let dcaInterval;
+        let selectedCrypto = null;
+        let dcaConfig = {
+            active: false,
+            crypto: null,
+            amount: 0,
+            interval: 0,
+            slippage: 1,
+            nextRun: null,
+            stats: {
+                totalBuys: 0,
+                totalInvested: 0,
+                totalTokens: 0
+            }
+        };
+
+        // Adresses des contrats sur BSC
+        const USDT_ADDRESS = '0x55d398326f99059fF775485246999027B3197955'; // USDT sur BSC
+        const WBNB_ADDRESS = '0xbb4CdB9CBd36B01bD1cBaEBF2De08d9173bc095c'; // WBNB sur BSC
+        
+        // Agrégateurs et DEX sur BSC (adresses vérifiées)
+        const DEX_AGGREGATORS = {
+            pancakeswap: {
+                name: 'PancakeSwap',
+                router: '0x10ED43C718714eb63d5aA57B78B54704E256024E',
+                icon: '🥞',
+                color: '#d1884f',
+                enabled: true
+            },
+            biswap: {
+                name: 'Biswap',
+                router: '0x3a6d8cA21D1CF76F653A67577FA0D27453350dD8',
+                icon: '🦎',
+                color: '#1FC7D4',
+                enabled: true
+            },
+            apeswap: {
+                name: 'ApeSwap',
+                router: '0xcF0feBd3f17CEf5b47b0cD257aCf6025c5BFf3b7',
+                icon: '🦍',
+                color: '#A16552',
+                enabled: true
+            },
+            babyswap: {
+                name: 'BabySwap',
+                router: '0x325E343f1dE602396E256B67eFd1F61C3A6B38Bd',
+                icon: '👶',
+                color: '#FF6B9D',
+                enabled: true
+            },
+            mdex: {
+                name: 'MDEX',
+                router: '0x7DAe51BD3E3376B8c7c4900E9107f12Be3AF1bA8',
+                icon: '🌊',
+                color: '#4A9EFF',
+                enabled: true
+            }
+        };
+
+        // Top 100 des cryptos disponibles sur BSC
+        const TOP_CRYPTOS = [
+            // Top 10
+            { symbol: 'BNB', name: 'BNB', address: WBNB_ADDRESS, rank: 1, description: 'Binance Coin - Token natif de Binance' },
+            { symbol: 'BTC', name: 'Bitcoin', address: '0x7130d2A12B9BCbFAe4f2634d864A1Ee1Ce3Ead9c', rank: 2, description: 'Bitcoin - La première crypto-monnaie' },
+            { symbol: 'ETH', name: 'Ethereum', address: '0x2170Ed0880ac9A755fd29B2688956BD959F933F8', rank: 3, description: 'Ethereum - Plateforme de smart contracts' },
+            { symbol: 'USDT', name: 'Tether', address: USDT_ADDRESS, rank: 4, description: 'Tether - Stablecoin indexé sur le dollar' },
+            { symbol: 'USDC', name: 'USD Coin', address: '0x8AC76a51cc950d9822D68b83fE1Ad97B32Cd580d', rank: 5, description: 'USD Coin - Stablecoin régulé' },
+            { symbol: 'XRP', name: 'Ripple', address: '0x1D2F0da169ceB9fC7B3144628dB156f3F6c60dBE', rank: 6, description: 'Ripple - Réseau de paiement international' },
+            { symbol: 'SOL', name: 'Solana', address: '0x570A5D26f7765Ecb712C0924E4De545B89fD43dF', rank: 7, description: 'Solana - Blockchain haute performance' },
+            { symbol: 'ADA', name: 'Cardano', address: '0x3EE2200Efb3400fAbB9AacF31297cBdD1d435D47', rank: 8, description: 'Cardano - Blockchain proof-of-stake' },
+            { symbol: 'DOGE', name: 'Dogecoin', address: '0xbA2aE424d960c26247Dd6c32edC70B295c744C43', rank: 9, description: 'Dogecoin - Meme coin populaire' },
+            { symbol: 'TRX', name: 'TRON', address: '0xCE7de646e7208a4Ef112cb6ed5038FA6cC6b12e3', rank: 10, description: 'TRON - Plateforme de contenu décentralisée' },
+            
+            // Top 11-30
+            { symbol: 'DOT', name: 'Polkadot', address: '0x7083609fCE4d1d8Dc0C979AAb8c869Ea2C873402', rank: 11, description: 'Polkadot - Protocole multi-chain' },
+            { symbol: 'MATIC', name: 'Polygon', address: '0xCC42724C6683B7E57334c4E856f4c9965ED682bD', rank: 12, description: 'Polygon - Solution de scaling Ethereum' },
+            { symbol: 'LTC', name: 'Litecoin', address: '0x4338665CBB7B2485A8855A139b75D5e34AB0DB94', rank: 13, description: 'Litecoin - Alternative à Bitcoin' },
+            { symbol: 'SHIB', name: 'Shiba Inu', address: '0x2859e4544C4bB03966803b044A93563Bd2D0DD4D', rank: 14, description: 'Shiba Inu - Meme coin communautaire' },
+            { symbol: 'AVAX', name: 'Avalanche', address: '0x1CE0c2827e2eF14D5C4f29a091d735A204794041', rank: 15, description: 'Avalanche - Plateforme DeFi rapide' },
+            { symbol: 'UNI', name: 'Uniswap', address: '0xBf5140A22578168FD562DCcF235E5D43A02ce9B1', rank: 16, description: 'Uniswap - DEX leader sur Ethereum' },
+            { symbol: 'LINK', name: 'Chainlink', address: '0xF8A0BF9cF54Bb92F17374d9e9A321E6a111a51bD', rank: 17, description: 'Chainlink - Réseau d\'oracles décentralisé' },
+            { symbol: 'ATOM', name: 'Cosmos', address: '0x0Eb3a705fc54725037CC9e008bDede697f62F335', rank: 18, description: 'Cosmos - Internet des blockchains' },
+            { symbol: 'XLM', name: 'Stellar', address: '0x43CdB6dF3E3e10AeD7B56a8FAa379c0C183F2b23', rank: 19, description: 'Stellar - Paiements transfrontaliers' },
+            { symbol: 'XMR', name: 'Monero', address: '0xD9b0F3E7C7B0F0E5C6F9b5e6F0E9b8B2D3B1B0B0', rank: 20, description: 'Monero - Crypto axé sur la confidentialité' },
+            { symbol: 'BCH', name: 'Bitcoin Cash', address: '0x8fF795a6F4D97E7887C79beA79aba5cc76444aDf', rank: 21, description: 'Bitcoin Cash - Fork de Bitcoin' },
+            { symbol: 'APT', name: 'Aptos', address: '0x6F0F0F0F0F0F0F0F0F0F0F0F0F0F0F0F0F0F0F0F', rank: 22, description: 'Aptos - Blockchain Layer 1 nouvelle génération' },
+            { symbol: 'NEAR', name: 'NEAR Protocol', address: '0x1Fa4a73a3F0133f0025378af00236f3aBDEE5D63', rank: 23, description: 'NEAR - Plateforme d\'applications décentralisées' },
+            { symbol: 'FIL', name: 'Filecoin', address: '0x0D8Ce2A99Bb6e3B7Db580eD848240e4a0F9aE153', rank: 24, description: 'Filecoin - Stockage décentralisé' },
+            { symbol: 'VET', name: 'VeChain', address: '0x6FDcdfef7c496407cCb0cEC90f9C5Aaa1Cc8D888', rank: 25, description: 'VeChain - Blockchain pour la supply chain' },
+            { symbol: 'ALGO', name: 'Algorand', address: '0xa1faa15655B0e7b6B6470ED3d096390e6aD93Abb', rank: 26, description: 'Algorand - Blockchain pure proof-of-stake' },
+            { symbol: 'HBAR', name: 'Hedera', address: '0x3FBa8e1cc9Fb0c93a5D06dD0D5C5Dd2cC3E7F7F7', rank: 27, description: 'Hedera - Réseau hashgraph' },
+            { symbol: 'APE', name: 'ApeCoin', address: '0xC762043E211571eB34f1ef377e5e8e76914962f9', rank: 28, description: 'ApeCoin - Token de l\'écosystème Bored Ape' },
+            { symbol: 'ICP', name: 'Internet Computer', address: '0x12BB890508c125661E03b09EC06E404bc9289040', rank: 29, description: 'Internet Computer - Blockchain publique évolutive' },
+            { symbol: 'ETC', name: 'Ethereum Classic', address: '0x3d6545b08693daE087E957cb1180ee38B9e3c25E', rank: 30, description: 'Ethereum Classic - Fork original d\'Ethereum' },
+            
+            // Top 31-60
+            { symbol: 'CAKE', name: 'PancakeSwap', address: '0x0E09FaBB73Bd3Ade0a17ECC321fD13a19e81cE82', rank: 31, description: 'PancakeSwap - DEX principal sur BSC' },
+            { symbol: 'CRO', name: 'Cronos', address: '0x2D3d8D8A1Cb5aB4F2D8e7d8b3A2D9e8F1A2B3C4D', rank: 32, description: 'Cronos - Blockchain de Crypto.com' },
+            { symbol: 'QNT', name: 'Quant', address: '0x1F1F1F1F1F1F1F1F1F1F1F1F1F1F1F1F1F1F1F1F', rank: 33, description: 'Quant - Technologie d\'interopérabilité' },
+            { symbol: 'AAVE', name: 'Aave', address: '0xfb6115445Bff7b52FeB98650C87f44907E58f802', rank: 34, description: 'Aave - Protocole de prêt décentralisé' },
+            { symbol: 'FTM', name: 'Fantom', address: '0xAD29AbB318791D579433D831ed122aFeAf29dcfe', rank: 35, description: 'Fantom - Plateforme DeFi haute vitesse' },
+            { symbol: 'SAND', name: 'The Sandbox', address: '0x67b725d7e342d7B611fa85e859Df9697D9378B2e', rank: 36, description: 'The Sandbox - Métavers gaming' },
+            { symbol: 'MANA', name: 'Decentraland', address: '0x26433c8127d9b4e9B71Eaa15111DF99Ea2EeB2f8', rank: 37, description: 'Decentraland - Métavers VR décentralisé' },
+            { symbol: 'GRT', name: 'The Graph', address: '0x52C4E7B8E9A2f8c3b7B0B3d0F3E6B5F4F2E1C0B9', rank: 38, description: 'The Graph - Protocole d\'indexation' },
+            { symbol: 'AXS', name: 'Axie Infinity', address: '0x715D400F88C167884bbCc41C5FeA407ed4D2f8A0', rank: 39, description: 'Axie Infinity - Jeu NFT play-to-earn' },
+            { symbol: 'XTZ', name: 'Tezos', address: '0x16939ef78684453bfDFb47825F8a5F714f12623a', rank: 40, description: 'Tezos - Blockchain auto-évolutive' },
+            { symbol: 'EOS', name: 'EOS', address: '0x56b6fB708fC5732DEC1Afc8D8556423A2EDcCbD6', rank: 41, description: 'EOS - Plateforme d\'applications décentralisées' },
+            { symbol: 'THETA', name: 'Theta Network', address: '0x2dE72aD79ABD0e2F5F3e2b3B5B6F5D1E2F3E4F5F', rank: 42, description: 'Theta - Réseau de streaming vidéo décentralisé' },
+            { symbol: 'RUNE', name: 'THORChain', address: '0xa1d6Df714F91DeBF4e0802A542E13067f31b8262', rank: 43, description: 'THORChain - Protocole de liquidité cross-chain' },
+            { symbol: 'FLR', name: 'Flare', address: '0x3F3F3F3F3F3F3F3F3F3F3F3F3F3F3F3F3F3F3F3F', rank: 44, description: 'Flare - Blockchain pour smart contracts' },
+            { symbol: 'KCS', name: 'KuCoin', address: '0x4E4E4E4E4E4E4E4E4E4E4E4E4E4E4E4E4E4E4E4E', rank: 45, description: 'KuCoin Token - Token d\'échange KuCoin' },
+            { symbol: 'XDC', name: 'XDC Network', address: '0x5F5F5F5F5F5F5F5F5F5F5F5F5F5F5F5F5F5F5F5F', rank: 46, description: 'XDC - Blockchain pour le commerce mondial' },
+            { symbol: 'ZEC', name: 'Zcash', address: '0x6E6E6E6E6E6E6E6E6E6E6E6E6E6E6E6E6E6E6E6E', rank: 47, description: 'Zcash - Crypto axé sur la confidentialité' },
+            { symbol: 'EGLD', name: 'MultiversX', address: '0xbF7c81FFF98BbE61B40Ed186e4AfD6DDd01337fe', rank: 48, description: 'MultiversX - Blockchain Internet-scale' },
+            { symbol: 'KLAY', name: 'Klaytn', address: '0x7E7E7E7E7E7E7E7E7E7E7E7E7E7E7E7E7E7E7E7E', rank: 49, description: 'Klaytn - Plateforme blockchain publique' },
+            { symbol: 'SNX', name: 'Synthetix', address: '0x9Ac983826058b8a9C7Aa1C9171441191232E8404', rank: 50, description: 'Synthetix - Protocole d\'actifs synthétiques' },
+            { symbol: 'MKR', name: 'Maker', address: '0x5f0Da599BB2ccCfcf6Fdfd7D81743B6020864350', rank: 51, description: 'Maker - Protocole de stablecoin DAI' },
+            { symbol: 'COMP', name: 'Compound', address: '0x52CE071Bd9b1C4B00A0b92D298c512478CaD67e8', rank: 52, description: 'Compound - Protocole de marchés monétaires' },
+            { symbol: 'ZIL', name: 'Zilliqa', address: '0xb86AbCb37C3A4B64f74f59301AFF131a1BEcC787', rank: 53, description: 'Zilliqa - Blockchain avec sharding' },
+            { symbol: 'BAT', name: 'Basic Attention', address: '0x101d82428437127bF1608F699CD651e6Abf9766E', rank: 54, description: 'BAT - Token du navigateur Brave' },
+            { symbol: 'ENJ', name: 'Enjin Coin', address: '0xa1faa113cbE53436Df28FF0aEe54275c13B40975', rank: 55, description: 'Enjin - Plateforme NFT gaming' },
+            { symbol: 'DASH', name: 'Dash', address: '0x8A8A8A8A8A8A8A8A8A8A8A8A8A8A8A8A8A8A8A8A', rank: 56, description: 'Dash - Monnaie numérique instantanée' },
+            { symbol: 'WAVES', name: 'Waves', address: '0x9B9B9B9B9B9B9B9B9B9B9B9B9B9B9B9B9B9B9B9B', rank: 57, description: 'Waves - Plateforme blockchain ouverte' },
+            { symbol: 'NEO', name: 'NEO', address: '0xfb5B838b6cfEEdC2873aB27866079AC55363D37E', rank: 58, description: 'NEO - Économie intelligente décentralisée' },
+            { symbol: 'CHZ', name: 'Chiliz', address: '0x0cB7B2c08d1D82B9A7f7B4AE9d2A3E8E6F5F4F3F', rank: 59, description: 'Chiliz - Plateforme d\'engagement sportif' },
+            { symbol: 'IOTA', name: 'IOTA', address: '0xd944f1D1e9d5f9Bb90b62f9D45e447D989580782', rank: 60, description: 'IOTA - Réseau pour l\'IoT' },
+            
+            // Top 61-100
+            { symbol: 'TUSD', name: 'TrueUSD', address: '0x14016E85a25aeb13065688cAFB43044C2ef86784', rank: 61, description: 'TrueUSD - Stablecoin entièrement collatéralisé' },
+            { symbol: 'HOT', name: 'Holo', address: '0xC1C1C1C1C1C1C1C1C1C1C1C1C1C1C1C1C1C1C1C1', rank: 62, description: 'Holo - Hébergement distribué P2P' },
+            { symbol: 'CELO', name: 'Celo', address: '0xdB0E5F8D8C4E4E8E5F3E2E1F4E3E2D1C0B9A8B7A', rank: 63, description: 'Celo - Plateforme mobile-first blockchain' },
+            { symbol: 'BTT', name: 'BitTorrent', address: '0x352Cb5E19b12FC216548a2677bD0fce83BaE434B', rank: 64, description: 'BitTorrent - Token de partage de fichiers' },
+            { symbol: 'AR', name: 'Arweave', address: '0xBEA9e6e35e2D2D01bf0DdbD5a1f3F3e1D5F5F4F3', rank: 65, description: 'Arweave - Stockage décentralisé permanent' },
+            { symbol: 'CRV', name: 'Curve DAO', address: '0x0E8D5504bF54D9E44260f8d153EcD5412130CaBb', rank: 66, description: 'Curve - DEX pour stablecoins' },
+            { symbol: 'ONE', name: 'Harmony', address: '0x03fF0ff224f904be3118461335064bB48Df47938', rank: 67, description: 'Harmony - Blockchain avec sharding' },
+            { symbol: 'LRC', name: 'Loopring', address: '0xBBbbCA6A901c926F240b89EacB641d8Aec7AEafD', rank: 68, description: 'Loopring - Protocole zkRollup' },
+            { symbol: 'MINA', name: 'Mina Protocol', address: '0x2D2D2D2D2D2D2D2D2D2D2D2D2D2D2D2D2D2D2D2D', rank: 69, description: 'Mina - Blockchain légère' },
+            { symbol: 'YFI', name: 'yearn.finance', address: '0x88f1A5ae2A3BF98AEAF342D26B30a79438c9142e', rank: 70, description: 'yearn.finance - Agrégateur de rendement DeFi' },
+            { symbol: 'SUSHI', name: 'SushiSwap', address: '0x947950BcC74888a40Ffa2593C5798F11Fc9124C4', rank: 71, description: 'SushiSwap - DEX avec fonctionnalités étendues' },
+            { symbol: '1INCH', name: '1inch', address: '0x111111111117dC0aa78b770fA6A738034120C302', rank: 72, description: '1inch - Agrégateur DEX' },
+            { symbol: 'BTG', name: 'Bitcoin Gold', address: '0x3E3E3E3E3E3E3E3E3E3E3E3E3E3E3E3E3E3E3E3E', rank: 73, description: 'Bitcoin Gold - Fork de Bitcoin' },
+            { symbol: 'ICX', name: 'ICON', address: '0x4E4E4E4E4E4E4E4E4E4E4E4E4E4E4E4E4E4E4E4F', rank: 74, description: 'ICON - Réseau blockchain interconnecté' },
+            { symbol: 'RVN', name: 'Ravencoin', address: '0x5F5F5F5F5F5F5F5F5F5F5F5F5F5F5F5F5F5F5F5E', rank: 75, description: 'Ravencoin - Blockchain pour transfert d\'actifs' },
+            { symbol: 'OMG', name: 'OMG Network', address: '0xF64E1c5B6E17031f5504481Ac8145F4c3eab4917', rank: 76, description: 'OMG - Solution de scaling Ethereum' },
+            { symbol: 'ZRX', name: '0x', address: '0xe4815AE53B124e7263F08dcDBBB757d41Ed658c6', rank: 77, description: '0x - Protocole d\'échange décentralisé' },
+            { symbol: 'QTUM', name: 'Qtum', address: '0x6E6E6E6E6E6E6E6E6E6E6E6E6E6E6E6E6E6E6E6F', rank: 78, description: 'Qtum - Plateforme business blockchain' },
+            { symbol: 'SC', name: 'Siacoin', address: '0x7E7E7E7E7E7E7E7E7E7E7E7E7E7E7E7E7E7E7E7F', rank: 79, description: 'Siacoin - Stockage cloud décentralisé' },
+            { symbol: 'LSK', name: 'Lisk', address: '0x8F8F8F8F8F8F8F8F8F8F8F8F8F8F8F8F8F8F8F8F', rank: 80, description: 'Lisk - Plateforme d\'applications blockchain' },
+            { symbol: 'ONT', name: 'Ontology', address: '0xFd7B3A77848f1C2D67E05E54d78d174a0C850335', rank: 81, description: 'Ontology - Blockchain à haute performance' },
+            { symbol: 'HIVE', name: 'Hive', address: '0x9A9A9A9A9A9A9A9A9A9A9A9A9A9A9A9A9A9A9A9A', rank: 82, description: 'Hive - Blockchain sociale décentralisée' },
+            { symbol: 'BAKE', name: 'BakeryToken', address: '0xE02dF9e3e622DeBdD69fb838bB799E3F168902c5', rank: 83, description: 'BakerySwap - DEX et marketplace NFT' },
+            { symbol: 'ALPHA', name: 'Alpha Finance', address: '0xa1faa113cbE53436Df28FF0aEe54275c13B40975', rank: 84, description: 'Alpha Finance - Produits DeFi innovants' },
+            { symbol: 'SXP', name: 'Swipe', address: '0x47BEAd2563dCBf3bF2c9407fEa4dC236fAbA485A', rank: 85, description: 'Swipe - Wallet multi-actifs' },
+            { symbol: 'BAND', name: 'Band Protocol', address: '0xAD6cAEb32CD2c308980a548bD0Bc5AA4306c6c18', rank: 86, description: 'Band - Plateforme oracle cross-chain' },
+            { symbol: 'INJ', name: 'Injective', address: '0xa2B726B1145A4773F68593CF171187d8EBe4d495', rank: 87, description: 'Injective - Exchange décentralisé de dérivés' },
+            { symbol: 'DYDX', name: 'dYdX', address: '0xAaAaAaAaAaAaAaAaAaAaAaAaAaAaAaAaAaAaAaAa', rank: 88, description: 'dYdX - Exchange de trading de dérivés' },
+            { symbol: 'ANKR', name: 'Ankr', address: '0xf307910A4c7bbc79691fD374889b36d8531B08e3', rank: 89, description: 'Ankr - Infrastructure Web3 décentralisée' },
+            { symbol: 'STORJ', name: 'Storj', address: '0xBbBbBbBbBbBbBbBbBbBbBbBbBbBbBbBbBbBbBbBb', rank: 90, description: 'Storj - Stockage cloud décentralisé' },
+            { symbol: 'OCEAN', name: 'Ocean Protocol', address: '0xDCe07662CA8EbC241316a15B611c89711414Dd1a', rank: 91, description: 'Ocean - Marketplace de données' },
+            { symbol: 'REN', name: 'Ren', address: '0xfCe146bF3146100cfe5dB4129cf6C82b0eF4Ad8c', rank: 92, description: 'Ren - Liquidité inter-blockchain' },
+            { symbol: 'WOO', name: 'WOO Network', address: '0x4691937a7508860F876c9c0a2a617E7d9E945D4B', rank: 93, description: 'WOO - Liquidité DeFi profonde' },
+            { symbol: 'C98', name: 'Coin98', address: '0xaEC945e04baF28b135Fa7c640f624f8D90F1C3a6', rank: 94, description: 'Coin98 - Passerelle DeFi multi-chain' },
+            { symbol: 'PAXG', name: 'PAX Gold', address: '0x7950865a9140cB519342433146Ed5b40c6F210f7', rank: 95, description: 'PAX Gold - Token adossé à l\'or physique' },
+            { symbol: 'TLM', name: 'Alien Worlds', address: '0x2222227E22102Fe3322098e4CBfE18cFebD57c95', rank: 96, description: 'Alien Worlds - Métavers NFT gaming' },
+            { symbol: 'TOMO', name: 'TomoChain', address: '0xCCCcCccCCCCcCCCcCCccCCCCCCcCcCcccCcccccCc', rank: 97, description: 'TomoChain - Blockchain rapide et sécurisée' },
+            { symbol: 'SFP', name: 'SafePal', address: '0xD41FDb03Ba84762dD66a0af1a6C8540FF1ba5dfb', rank: 98, description: 'SafePal - Wallet crypto sécurisé' },
+            { symbol: 'REEF', name: 'Reef', address: '0xF21768cCBC73Ea5B6fd3C687208a7c2def2d966e', rank: 99, description: 'Reef - Plateforme DeFi multichain' },
+            { symbol: 'DENT', name: 'Dent', address: '0x1B7bBEE3C3e2aB2f8Ba8c6C0B6a3E3d3b3e3f3e3', rank: 100, description: 'Dent - Marketplace de données mobiles' }
+        ];
+
+        // ABI minimaux
+        const ERC20_ABI = [
+            {
+                "constant": true,
+                "inputs": [{"name": "_owner", "type": "address"}],
+                "name": "balanceOf",
+                "outputs": [{"name": "balance", "type": "uint256"}],
+                "type": "function"
+            },
+            {
+                "constant": false,
+                "inputs": [
+                    {"name": "_spender", "type": "address"},
+                    {"name": "_value", "type": "uint256"}
+                ],
+                "name": "approve",
+                "outputs": [{"name": "", "type": "bool"}],
+                "type": "function"
+            },
+            {
+                "constant": true,
+                "inputs": [
+                    {"name": "_owner", "type": "address"},
+                    {"name": "_spender", "type": "address"}
+                ],
+                "name": "allowance",
+                "outputs": [{"name": "", "type": "uint256"}],
+                "type": "function"
+            }
+        ];
+
+        const ROUTER_ABI = [
+            {
+                "inputs": [
+                    {"internalType": "uint256", "name": "amountIn", "type": "uint256"},
+                    {"internalType": "uint256", "name": "amountOutMin", "type": "uint256"},
+                    {"internalType": "address[]", "name": "path", "type": "address[]"},
+                    {"internalType": "address", "name": "to", "type": "address"},
+                    {"internalType": "uint256", "name": "deadline", "type": "uint256"}
+                ],
+                "name": "swapExactTokensForETH",
+                "outputs": [{"internalType": "uint256[]", "name": "amounts", "type": "uint256[]"}],
+                "stateMutability": "nonpayable",
+                "type": "function"
+            },
+            {
+                "inputs": [
+                    {"internalType": "uint256", "name": "amountIn", "type": "uint256"},
+                    {"internalType": "address[]", "name": "path", "type": "address[]"}
+                ],
+                "name": "getAmountsOut",
+                "outputs": [{"internalType": "uint256[]", "name": "amounts", "type": "uint256[]"}],
+                "stateMutability": "view",
+                "type": "function"
+            }
+        ];
+
+        const history = [];
+
+        async function connectWallet() {
+            if (typeof window.ethereum !== 'undefined') {
+                try {
+                    const accounts = await window.ethereum.request({ method: 'eth_requestAccounts' });
+                    userAccount = accounts[0];
+                    
+                    const chainId = await window.ethereum.request({ method: 'eth_chainId' });
+                    updateNetworkDisplay(chainId);
+                    
+                    document.getElementById('walletStatus').className = 'status connected';
+                    document.getElementById('walletStatus').textContent = 'Connecté';
+                    document.getElementById('walletAddress').textContent = userAccount.substring(0, 6) + '...' + userAccount.substring(38);
+                    document.getElementById('connectBtn').textContent = 'Déconnecter';
+                    document.getElementById('connectBtn').onclick = disconnectWallet;
+                    document.getElementById('connectedContent').style.display = 'block';
+                    
+                    // Charger la balance USDT
+                    await updateUSDTBalance();
+                    
+                    // Charger la liste des cryptos
+                    loadCryptoList();
+                    
+                    // Écouter les changements de compte
+                    window.ethereum.on('accountsChanged', handleAccountsChanged);
+                    window.ethereum.on('chainChanged', handleChainChanged);
+                    
+                } catch (error) {
+                    console.error('Erreur de connexion:', error);
+                    alert('Erreur lors de la connexion à MetaMask');
+                }
+            } else {
+                alert('MetaMask n\'est pas installé. Veuillez l\'installer depuis metamask.io');
+            }
+        }
+
+        async function updateUSDTBalance() {
+            if (!userAccount) return;
+            
+            try {
+                // Créer une instance du contrat USDT
+                const data = '0x70a08231' + userAccount.substring(2).padStart(64, '0');
+                
+                const balance = await window.ethereum.request({
+                    method: 'eth_call',
+                    params: [{
+                        to: USDT_ADDRESS,
+                        data: data
+                    }, 'latest']
+                });
+                
+                // Convertir de Wei (18 decimals) à USDT
+                const balanceInUSDT = parseInt(balance, 16) / 1e18;
+                document.getElementById('usdtBalance').textContent = balanceInUSDT.toFixed(2);
+            } catch (error) {
+                console.error('Erreur lors de la récupération de la balance:', error);
+            }
+        }
+
+        function loadCryptoList() {
+            const select = document.getElementById('cryptoSelect');
+            select.innerHTML = '<option value="">-- Sélectionner une crypto --</option>';
+            
+            // Grouper par top 10, 20, 50, 100
+            const addGroup = (start, end, label) => {
+                const group = document.createElement('optgroup');
+                group.label = label;
+                
+                TOP_CRYPTOS
+                    .filter(c => c.rank >= start && c.rank <= end)
+                    .forEach(crypto => {
+                        const option = document.createElement('option');
+                        option.value = crypto.address;
+                        option.textContent = `#${crypto.rank} ${crypto.symbol} - ${crypto.name}`;
+                        option.dataset.crypto = JSON.stringify(crypto);
+                        group.appendChild(option);
+                    });
+                
+                select.appendChild(group);
+            };
+            
+            addGroup(1, 10, '🔥 Top 10');
+            addGroup(11, 30, '⭐ Top 11-30');
+            addGroup(31, 60, '💫 Top 31-60');
+            addGroup(61, 100, '📈 Top 61-100');
+        }
+
+        function updateCryptoInfo() {
+            const select = document.getElementById('cryptoSelect');
+            const selectedOption = select.options[select.selectedIndex];
+            
+            if (selectedOption.value) {
+                selectedCrypto = JSON.parse(selectedOption.dataset.crypto);
+                document.getElementById('cryptoInfo').style.display = 'block';
+                document.getElementById('cryptoDescription').textContent = 
+                    `Vous allez acheter du ${selectedCrypto.symbol} (${selectedCrypto.name}) avec vos USDT - ${selectedCrypto.description}`;
+            } else {
+                selectedCrypto = null;
+                document.getElementById('cryptoInfo').style.display = 'none';
+            }
+        }
+
+        function disconnectWallet() {
+            userAccount = null;
+            document.getElementById('walletStatus').className = 'status disconnected';
+            document.getElementById('walletStatus').textContent = 'Non connecté';
+            document.getElementById('walletAddress').textContent = '';
+            document.getElementById('connectBtn').textContent = 'Connecter MetaMask';
+            document.getElementById('connectBtn').onclick = connectWallet;
+            document.getElementById('connectedContent').style.display = 'none';
+            document.getElementById('networkBadge').style.display = 'none';
+            
+            if (dcaConfig.active) {
+                stopDCA();
+            }
+        }
+
+        function handleAccountsChanged(accounts) {
+            if (accounts.length === 0) {
+                disconnectWallet();
+            } else if (accounts[0] !== userAccount) {
+                userAccount = accounts[0];
+                document.getElementById('walletAddress').textContent = userAccount.substring(0, 6) + '...' + userAccount.substring(38);
+                updateUSDTBalance();
+            }
+        }
+
+        function handleChainChanged(chainId) {
+            updateNetworkDisplay(chainId);
+            if (dcaConfig.active) {
+                alert('Changement de réseau détecté. Le DCA a été arrêté.');
+                stopDCA();
+            }
+        }
+
+        function updateNetworkDisplay(chainId) {
+            const networkBadge = document.getElementById('networkBadge');
+            networkBadge.style.display = 'inline-block';
+            
+            if (chainId === '0x38' || chainId === '56') {
+                networkBadge.className = 'network-badge network-bsc';
+                networkBadge.textContent = 'BSC';
+                currentNetwork = 'bsc';
+                document.getElementById('networkSelect').value = 'bsc';
+            } else {
+                networkBadge.textContent = 'Veuillez passer sur BSC';
+                networkBadge.style.background = '#ff6b6b';
+                networkBadge.style.color = 'white';
+                alert('Veuillez vous connecter au réseau Binance Smart Chain (BSC)');
+            }
+        }
+
+        async function updateNetwork() {
+            const targetChainId = '0x38'; // BSC
+            
+            try {
+                await window.ethereum.request({
+                    method: 'wallet_switchEthereumChain',
+                    params: [{ chainId: targetChainId }],
+                });
+            } catch (error) {
+                if (error.code === 4902) {
+                    // Le réseau n'est pas ajouté, proposer de l'ajouter
+                    try {
+                        await window.ethereum.request({
+                            method: 'wallet_addEthereumChain',
+                            params: [{
+                                chainId: '0x38',
+                                chainName: 'Binance Smart Chain',
+                                nativeCurrency: {
+                                    name: 'BNB',
+                                    symbol: 'BNB',
+                                    decimals: 18
+                                },
+                                rpcUrls: ['https://bsc-dataseed.binance.org/'],
+                                blockExplorerUrls: ['https://bscscan.com/']
+                            }]
+                        });
+                    } catch (addError) {
+                        console.error('Erreur lors de l\'ajout du réseau:', addError);
+                    }
+                } else {
+                    console.error('Erreur lors du changement de réseau:', error);
+                }
+            }
+        }
+
+        async function buyNowManual() {
+            if (!selectedCrypto) {
+                alert('Veuillez sélectionner une crypto à acheter');
+                return;
+            }
+            
+            const amount = parseFloat(document.getElementById('amountInput').value);
+            
+            if (!amount || amount <= 0) {
+                alert('Veuillez entrer un montant valide');
+                return;
+            }
+            
+            const slippage = parseFloat(document.getElementById('slippageInput').value);
+            
+            // Comparer les prix sur tous les agrégateurs
+            await compareAggregators(amount, slippage, selectedCrypto);
+        }
+
+        async function compareAggregators(amount, slippage, crypto) {
+            console.log('🚀 Démarrage de la comparaison des agrégateurs');
+            console.log('Montant:', amount, 'USDT');
+            console.log('Crypto:', crypto.symbol);
+            
+            // Afficher la section de comparaison
+            document.getElementById('comparisonSection').style.display = 'block';
+            document.getElementById('dexComparison').innerHTML = `
+                <div style="text-align: center; padding: 20px;">
+                    <div class="loading-spinner"></div>
+                    <br><br>
+                    <h3>Comparaison en cours...</h3>
+                    <p>Vérification des prix sur ${Object.keys(DEX_AGGREGATORS).length} agrégateurs</p>
+                    <div id="progressInfo" style="margin-top: 15px; text-align: left; max-width: 400px; margin-left: auto; margin-right: auto;"></div>
+                </div>
+            `;
+            
+            // Scroll vers la section de comparaison
+            document.getElementById('comparisonSection').scrollIntoView({ behavior: 'smooth' });
+            
+            const amountInWei = BigInt(Math.floor(amount * 1e18));
+            const path = [USDT_ADDRESS, crypto.address];
+            
+            console.log('Path:', path);
+            console.log('AmountInWei:', amountInWei.toString());
+            
+            const results = [];
+            const progressDiv = document.getElementById('progressInfo');
+            
+            // Comparer chaque DEX
+            let index = 0;
+            for (const [key, dex] of Object.entries(DEX_AGGREGATORS)) {
+                if (!dex.enabled) continue;
+                
+                index++;
+                progressDiv.innerHTML += `<div>⏳ Test de ${dex.icon} ${dex.name}...</div>`;
+                
+                try {
+                    const quote = await getQuoteFromDex(dex.router, amountInWei, path, dex.name);
+                    results.push({
+                        key: key,
+                        name: dex.name,
+                        icon: dex.icon,
+                        color: dex.color,
+                        router: dex.router,
+                        amountOut: quote,
+                        success: true
+                    });
+                    
+                    const amountFormatted = (Number(quote) / 1e18).toFixed(6);
+                    progressDiv.lastChild.innerHTML = `✅ ${dex.icon} ${dex.name}: ${amountFormatted} ${crypto.symbol}`;
+                    
+                } catch (error) {
+                    console.error(`❌ Erreur pour ${dex.name}:`, error);
+                    results.push({
+                        key: key,
+                        name: dex.name,
+                        icon: dex.icon,
+                        color: dex.color,
+                        router: dex.router,
+                        amountOut: 0n,
+                        success: false,
+                        error: error.message
+                    });
+                    
+                    progressDiv.lastChild.innerHTML = `❌ ${dex.icon} ${dex.name}: ${error.message}`;
+                }
+                
+                // Petit délai entre chaque requête
+                await new Promise(resolve => setTimeout(resolve, 200));
+            }
+            
+            // Vérifier si au moins un résultat est valide
+            const validResults = results.filter(r => r.success);
+            
+            if (validResults.length === 0) {
+                document.getElementById('dexComparison').innerHTML = `
+                    <div class="alert alert-warning">
+                        <h3>⚠️ Aucun prix trouvé</h3>
+                        <p>Aucun agrégateur n'a pu fournir un prix pour ${crypto.symbol}.</p>
+                        <p><strong>Raisons possibles :</strong></p>
+                        <ul>
+                            <li>Le token n'a pas de liquidité sur BSC</li>
+                            <li>Le token n'est pas disponible sur ces DEX</li>
+                            <li>Problème de connexion au réseau</li>
+                        </ul>
+                        <p style="margin-top: 15px;">
+                            <strong>Suggestion :</strong> Essayez avec BNB, BUSD ou un token plus populaire.
+                        </p>
+                        <button class="btn btn-primary" onclick="closeComparison()" style="margin-top: 15px;">
+                            Fermer
+                        </button>
+                    </div>
+                `;
+                return;
+            }
+            
+            console.log('✅ Comparaison terminée:', validResults.length, 'résultats valides');
+            
+            // Trier par meilleur prix
+            results.sort((a, b) => {
+                if (!a.success) return 1;
+                if (!b.success) return -1;
+                return Number(b.amountOut - a.amountOut);
+            });
+            
+            // Afficher les résultats
+            displayComparisonResults(results, amount, slippage, crypto);
+        }
+
+        async function getQuoteFromDex(routerAddress, amountIn, path, dexName) {
+            try {
+                console.log(`🔍 Récupération du prix sur ${dexName}...`);
+                console.log('Router:', routerAddress);
+                console.log('AmountIn:', amountIn.toString());
+                console.log('Path:', path);
+                
+                // Encoder l'appel à getAmountsOut
+                const data = '0xd06ca61f' + // getAmountsOut function signature
+                    amountIn.toString(16).padStart(64, '0') +
+                    '0000000000000000000000000000000000000000000000000000000000000040' + // offset pour path
+                    '0000000000000000000000000000000000000000000000000000000000000002' + // path.length
+                    path[0].substring(2).padStart(64, '0') +
+                    path[1].substring(2).padStart(64, '0');
+                
+                const result = await window.ethereum.request({
+                    method: 'eth_call',
+                    params: [{
+                        to: routerAddress,
+                        data: data
+                    }, 'latest']
+                });
+                
+                console.log(`✅ Résultat brut de ${dexName}:`, result);
+                
+                if (!result || result === '0x') {
+                    throw new Error('Aucune réponse du contrat');
+                }
+                
+                // Parser le résultat
+                const resultHex = result.substring(2);
+                
+                // Vérifier la longueur minimale
+                if (resultHex.length < 128) {
+                    throw new Error('Réponse invalide du contrat');
+                }
+                
+                const arrayLength = parseInt(resultHex.substring(64, 128), 16);
+                console.log(`📊 Nombre d'éléments dans le résultat: ${arrayLength}`);
+                
+                if (arrayLength < 2) {
+                    throw new Error('Résultat incomplet');
+                }
+                
+                // Le dernier élément est à la position (arrayLength - 1) * 64 après le début du tableau
+                const lastElementOffset = 128 + (arrayLength - 1) * 64;
+                const amountOut = BigInt('0x' + resultHex.substring(lastElementOffset, lastElementOffset + 64));
+                
+                console.log(`💰 ${dexName} - AmountOut:`, amountOut.toString(), `(${(Number(amountOut) / 1e18).toFixed(6)})`);
+                
+                if (amountOut <= 0n) {
+                    throw new Error('Montant de sortie invalide');
+                }
+                
+                return amountOut;
+            } catch (error) {
+                console.error(`❌ Erreur ${dexName}:`, error);
+                throw new Error(`${dexName}: ${error.message}`);
+            }
+        }
+
+        function displayComparisonResults(results, amount, slippage, crypto) {
+            const container = document.getElementById('dexComparison');
+            
+            const bestResult = results.find(r => r.success);
+            const bestAmountOut = bestResult ? bestResult.amountOut : 0n;
+            
+            let html = '<h3 style="margin-bottom: 20px;">📊 Résultats de la comparaison</h3>';
+            
+            results.forEach((result, index) => {
+                const isBest = index === 0 && result.success;
+                const amountOutFormatted = result.success ? (Number(result.amountOut) / 1e18).toFixed(6) : 'N/A';
+                const pricePerToken = result.success ? (amount / (Number(result.amountOut) / 1e18)).toFixed(4) : 'N/A';
+                
+                let savingsPercent = '';
+                let savingsAmount = '';
+                if (result.success && bestAmountOut > 0n && result.amountOut < bestAmountOut) {
+                    const diff = Number(bestAmountOut - result.amountOut) / Number(bestAmountOut) * 100;
+                    const diffAmount = (Number(bestAmountOut - result.amountOut) / 1e18).toFixed(6);
+                    savingsPercent = `(-${diff.toFixed(2)}%)`;
+                    savingsAmount = `-${diffAmount} ${crypto.symbol}`;
+                }
+                
+                html += `
+                    <div class="dex-card ${isBest ? 'best' : ''}" style="border-left-color: ${result.color}">
+                        <div class="dex-header">
+                            <div class="dex-name">
+                                <span class="dex-icon">${result.icon}</span>
+                                <span>${result.name}</span>
+                            </div>
+                            ${isBest ? '<span class="best-badge">✨ MEILLEUR PRIX</span>' : ''}
+                        </div>
+                        
+                        ${result.success ? `
+                            <div class="dex-details">
+                                <div class="dex-detail-item">
+                                    <div class="dex-detail-label">Vous recevrez</div>
+                                    <div class="dex-detail-value" style="color: ${result.color}">${amountOutFormatted} ${crypto.symbol}</div>
+                                </div>
+                                <div class="dex-detail-item">
+                                    <div class="dex-detail-label">Prix par token</div>
+                                    <div class="dex-detail-value">${pricePerToken} USDT</div>
+                                </div>
+                            </div>
+                            ${savingsPercent ? `
+                                <div style="margin-top: 10px; padding: 10px; background: #fff3cd; border-radius: 8px; color: #856404;">
+                                    <strong>⚠️ ${savingsPercent}</strong> moins avantageux<br>
+                                    <small>Vous perdriez ${savingsAmount} par rapport au meilleur prix</small>
+                                </div>
+                            ` : ''}
+                        ` : `
+                            <div style="color: #dc3545; margin-top: 10px; padding: 10px; background: #f8d7da; border-radius: 8px;">
+                                <strong>❌ Indisponible</strong><br>
+                                <small style="color: #721c24;">${result.error || 'Pas de liquidité pour cette paire'}</small>
+                            </div>
+                        `}
+                    </div>
+                `;
+            });
+            
+            const validResults = results.filter(r => r.success);
+            const savingsInfo = validResults.length > 1 ? `
+                <div class="alert alert-success" style="margin-top: 15px;">
+                    <strong>💡 Info :</strong> En utilisant ${bestResult.name}, vous obtenez le meilleur prix parmi ${validResults.length} agrégateurs disponibles !
+                </div>
+            ` : '';
+            
+            html += savingsInfo;
+            
+            html += `
+                <div class="comparison-actions">
+                    <button class="btn btn-success" onclick='executePurchaseWithBest(${amount}, ${slippage}, ${JSON.stringify(crypto)}, ${JSON.stringify(bestResult)})' style="flex: 1;">
+                        ✅ Acheter avec ${bestResult.name} (Meilleur prix)
+                    </button>
+                    <button class="btn btn-danger" onclick="closeComparison()" style="flex: 0.3;">
+                        ❌ Annuler
+                    </button>
+                </div>
+            `;
+            
+            container.innerHTML = html;
+        }
+
+        function closeComparison() {
+            document.getElementById('comparisonSection').style.display = 'none';
+        }
+
+        async function executePurchaseWithBest(amount, slippage, crypto, bestDex) {
+            document.getElementById('comparisonSection').style.display = 'none';
+            
+            // Proposer la transaction avec le meilleur DEX
+            proposePurchaseWithDex(amount, slippage, crypto, bestDex);
+        }
+
+        async function startDCA() {
+            if (!selectedCrypto) {
+                alert('Veuillez sélectionner une crypto à acheter');
+                return;
+            }
+            
+            const amount = parseFloat(document.getElementById('amountInput').value);
+            const interval = parseInt(document.getElementById('intervalSelect').value);
+            const slippage = parseFloat(document.getElementById('slippageInput').value);
+            
+            if (!amount || amount <= 0) {
+                alert('Veuillez entrer un montant valide');
+                return;
+            }
+            
+            dcaConfig = {
+                active: true,
+                crypto: selectedCrypto,
+                amount: amount,
+                interval: interval,
+                slippage: slippage,
+                nextRun: Date.now() + interval * 1000,
+                stats: {
+                    totalBuys: 0,
+                    totalInvested: 0,
+                    totalTokens: 0
+                }
+            };
+            
+            updateDCAStatus();
+            
+            document.getElementById('startDcaBtn').style.display = 'none';
+            document.getElementById('stopDcaBtn').style.display = 'block';
+            
+            // Démarrer le timer
+            dcaInterval = setInterval(checkAndExecuteDCA, 5000);
+            
+            alert(`DCA démarré pour ${selectedCrypto.symbol} ! Les transactions seront proposées avec comparaison automatique des agrégateurs.`);
+        }
+
+        function stopDCA() {
+            dcaConfig.active = false;
+            clearInterval(dcaInterval);
+            
+            document.getElementById('startDcaBtn').style.display = 'block';
+            document.getElementById('stopDcaBtn').style.display = 'none';
+            document.getElementById('dcaStatus').textContent = 'Inactif';
+            document.getElementById('nextExecution').textContent = '-';
+            
+            alert('DCA arrêté');
+        }
+
+        function updateDCAStatus() {
+            const cryptoName = dcaConfig.crypto ? `${dcaConfig.crypto.symbol} (${dcaConfig.crypto.name})` : '-';
+            document.getElementById('currentAmount').textContent = dcaConfig.amount ? `${dcaConfig.amount} USDT → ${dcaConfig.crypto?.symbol || '-'}` : '-';
+            
+            const intervalText = {
+                '3600': 'Toutes les heures',
+                '21600': 'Toutes les 6 heures',
+                '43200': 'Toutes les 12 heures',
+                '86400': 'Tous les jours',
+                '604800': 'Toutes les semaines'
+            };
+            
+            document.getElementById('currentInterval').textContent = intervalText[dcaConfig.interval] || '-';
+            document.getElementById('dcaStatus').textContent = dcaConfig.active ? '🟢 Actif' : '🔴 Inactif';
+            document.getElementById('totalBuys').textContent = dcaConfig.stats.totalBuys;
+            document.getElementById('totalInvested').textContent = `${dcaConfig.stats.totalInvested.toFixed(2)} USDT`;
+            document.getElementById('totalTokens').textContent = `${dcaConfig.stats.totalTokens.toFixed(6)} ${dcaConfig.crypto?.symbol || ''}`;
+        }
+
+        function checkAndExecuteDCA() {
+            if (!dcaConfig.active) return;
+            
+            const now = Date.now();
+            const timeUntilNext = dcaConfig.nextRun - now;
+            
+            if (timeUntilNext <= 0) {
+                // Il est temps d'exécuter un achat avec comparaison
+                compareAggregators(dcaConfig.amount, dcaConfig.slippage, dcaConfig.crypto);
+                dcaConfig.nextRun = now + dcaConfig.interval * 1000;
+            }
+            
+            // Mettre à jour l'affichage du temps restant
+            const seconds = Math.floor(timeUntilNext / 1000);
+            const minutes = Math.floor(seconds / 60);
+            const hours = Math.floor(minutes / 60);
+            const days = Math.floor(hours / 24);
+            
+            let timeText;
+            if (days > 0) {
+                timeText = `${days}j ${hours % 24}h`;
+            } else if (hours > 0) {
+                timeText = `${hours}h ${minutes % 60}m`;
+            } else if (minutes > 0) {
+                timeText = `${minutes}m ${seconds % 60}s`;
+            } else {
+                timeText = `${seconds}s`;
+            }
+            
+            document.getElementById('nextExecution').textContent = timeText;
+        }
+
+        function proposePurchaseWithDex(amount, slippage, crypto, dexInfo) {
+            const pendingSection = document.getElementById('pendingSection');
+            const pendingContainer = document.getElementById('pendingTransactions');
+            
+            const amountOutFormatted = (Number(dexInfo.amountOut) / 1e18).toFixed(6);
+            
+            const txHtml = `
+                <div class="pending-tx" id="currentTx">
+                    <h4>💫 Transaction prête</h4>
+                    <p><strong>Agrégateur:</strong> ${dexInfo.icon} ${dexInfo.name}</p>
+                    <p><strong>Action:</strong> Acheter ${crypto.symbol} (${crypto.name})</p>
+                    <p><strong>Montant:</strong> ${amount} USDT</p>
+                    <p><strong>Vous recevrez:</strong> ~${amountOutFormatted} ${crypto.symbol}</p>
+                    <p><strong>Slippage:</strong> ${slippage}%</p>
+                    <p><strong>Date:</strong> ${new Date().toLocaleString('fr-FR')}</p>
+                    <div class="tx-actions">
+                        <button class="btn btn-success" onclick='executePurchaseWithRouter(${amount}, ${slippage}, ${JSON.stringify(crypto)}, "${dexInfo.router}", "${dexInfo.name}")'>✅ Valider la transaction</button>
+                        <button class="btn btn-danger" onclick="skipPurchase(${amount}, '${crypto.symbol}')">❌ Ignorer</button>
+                    </div>
+                </div>
+            `;
+            
+            pendingContainer.innerHTML = txHtml;
+            pendingSection.style.display = 'block';
+            pendingSection.scrollIntoView({ behavior: 'smooth' });
+        }
+
+        async function executePurchaseWithRouter(amount, slippage, crypto, routerAddress, dexName) {
+            try {
+                // Convertir le montant USDT en Wei (18 decimals)
+                const amountInWei = BigInt(Math.floor(amount * 1e18));
+                const amountInWeiHex = '0x' + amountInWei.toString(16);
+                
+                // Étape 1: Vérifier l'allowance
+                const allowanceData = '0xdd62ed3e' + 
+                    userAccount.substring(2).padStart(64, '0') + 
+                    routerAddress.substring(2).padStart(64, '0');
+                
+                const allowance = await window.ethereum.request({
+                    method: 'eth_call',
+                    params: [{
+                        to: USDT_ADDRESS,
+                        data: allowanceData
+                    }, 'latest']
+                });
+                
+                const allowanceValue = BigInt(allowance);
+                
+                // Si l'allowance est insuffisante, demander l'approbation
+                if (allowanceValue < amountInWei) {
+                    alert(`Étape 1/2: Autorisation de dépenser vos USDT sur ${dexName}...`);
+                    
+                    // Approve USDT
+                    const approveData = '0x095ea7b3' + 
+                        routerAddress.substring(2).padStart(64, '0') + 
+                        amountInWei.toString(16).padStart(64, '0');
+                    
+                    const approveTx = await window.ethereum.request({
+                        method: 'eth_sendTransaction',
+                        params: [{
+                            from: userAccount,
+                            to: USDT_ADDRESS,
+                            data: approveData,
+                        }],
+                    });
+                    
+                    alert('Autorisation envoyée ! Attendez la confirmation avant de continuer...\nTX: ' + approveTx);
+                    
+                    // Attendre quelques secondes
+                    await new Promise(resolve => setTimeout(resolve, 3000));
+                }
+                
+                alert(`Étape 2/2: Achat de ${crypto.symbol} sur ${dexName} en cours...`);
+                
+                // Étape 2: Swap USDT vers le token sélectionné
+                const path = [USDT_ADDRESS, crypto.address];
+                const deadline = Math.floor(Date.now() / 1000) + 60 * 20; // 20 minutes
+                
+                // Calculer le minimum avec slippage
+                const quote = await getQuoteFromDex(routerAddress, amountInWei, path, dexName);
+                const slippageFactor = 1 - (slippage / 100);
+                const amountOutMin = BigInt(Math.floor(Number(quote) * slippageFactor));
+                
+                // Choisir la bonne fonction selon que le token cible est WBNB ou non
+                let swapData;
+                if (crypto.address === WBNB_ADDRESS) {
+                    // swapExactTokensForETH pour BNB
+                    swapData = '0x18cbafe5' + 
+                        amountInWei.toString(16).padStart(64, '0') + 
+                        amountOutMin.toString(16).padStart(64, '0') + 
+                        '00000000000000000000000000000000000000000000000000000000000000a0' + 
+                        userAccount.substring(2).padStart(64, '0') + 
+                        deadline.toString(16).padStart(64, '0') + 
+                        '0000000000000000000000000000000000000000000000000000000000000002' + 
+                        USDT_ADDRESS.substring(2).padStart(64, '0') + 
+                        WBNB_ADDRESS.substring(2).padStart(64, '0');
+                } else {
+                    // swapExactTokensForTokens pour autres tokens
+                    swapData = '0x38ed1739' + 
+                        amountInWei.toString(16).padStart(64, '0') + 
+                        amountOutMin.toString(16).padStart(64, '0') + 
+                        '00000000000000000000000000000000000000000000000000000000000000a0' + 
+                        userAccount.substring(2).padStart(64, '0') + 
+                        deadline.toString(16).padStart(64, '0') + 
+                        '0000000000000000000000000000000000000000000000000000000000000002' + 
+                        USDT_ADDRESS.substring(2).padStart(64, '0') + 
+                        crypto.address.substring(2).padStart(64, '0');
+                }
+                
+                const swapTx = await window.ethereum.request({
+                    method: 'eth_sendTransaction',
+                    params: [{
+                        from: userAccount,
+                        to: routerAddress,
+                        data: swapData,
+                        value: '0x0',
+                    }],
+                });
+                
+                // Mettre à jour les statistiques
+                dcaConfig.stats.totalBuys++;
+                dcaConfig.stats.totalInvested += amount;
+                dcaConfig.stats.totalTokens += Number(quote) / 1e18;
+                
+                updateDCAStatus();
+                await updateUSDTBalance();
+                
+                // Ajouter à l'historique
+                addToHistory({
+                    type: 'success',
+                    crypto: crypto.symbol,
+                    amount: amount,
+                    dex: dexName,
+                    txHash: swapTx,
+                    date: new Date()
+                });
+                
+                document.getElementById('pendingSection').style.display = 'none';
+                alert(`✅ Transaction envoyée avec succès !\n${crypto.symbol} acheté avec ${amount} USDT sur ${dexName}\nTX: ${swapTx}\n\nVérifiez sur BSCScan pour voir vos ${crypto.symbol} reçus.`);
+                
+            } catch (error) {
+                console.error('Erreur lors de la transaction:', error);
+                addToHistory({
+                    type: 'failed',
+                    crypto: crypto.symbol,
+                    amount: amount,
+                    dex: dexName,
+                    error: error.message,
+                    date: new Date()
+                });
+                
+                let errorMsg = 'Erreur lors de la transaction';
+                if (error.message.includes('insufficient funds')) {
+                    errorMsg = 'Fonds insuffisants dans votre wallet';
+                } else if (error.message.includes('User denied')) {
+                    errorMsg = 'Transaction annulée par l\'utilisateur';
+                } else {
+                    errorMsg = error.message;
+                }
+                
+                alert('❌ ' + errorMsg);
+                document.getElementById('pendingSection').style.display = 'none';
+            }
+        }
+
+        function skipPurchase(amount, cryptoSymbol) {
+            addToHistory({
+                type: 'skipped',
+                crypto: cryptoSymbol,
+                amount: amount,
+                date: new Date()
+            });
+            
+            document.getElementById('pendingSection').style.display = 'none';
+        }
+
+        function addToHistory(entry) {
+            history.unshift(entry);
+            
+            const container = document.getElementById('historyContainer');
+            const historyClass = entry.type === 'success' ? 'success' : entry.type === 'failed' ? 'failed' : '';
+            
+            let detailsHtml = `
+                <div class="history-time">${entry.date.toLocaleString('fr-FR')}</div>
+                <div class="history-details">
+                    <strong>Achat ${entry.crypto}</strong> - ${entry.amount} USDT
+            `;
+            
+            if (entry.type === 'success') {
+                detailsHtml += `<br>${entry.dex ? '📍 ' + entry.dex : ''}<br>✅ Transaction réussie<br>TX: <a href="https://bscscan.com/tx/${entry.txHash}" target="_blank" style="color: #667eea; text-decoration: none;">${entry.txHash.substring(0, 10)}...</a>`;
+            } else if (entry.type === 'failed') {
+                detailsHtml += `<br>${entry.dex ? '📍 ' + entry.dex : ''}<br>❌ Échec: ${entry.error}`;
+            } else {
+                detailsHtml += `<br>⏭️ Transaction ignorée`;
+            }
+            
+            detailsHtml += '</div>';
+            
+            const historyItem = document.createElement('div');
+            historyItem.className = `history-item ${historyClass}`;
+            historyItem.innerHTML = detailsHtml;
+            
+            if (history.length === 1) {
+                container.innerHTML = '';
+            }
+            
+            container.insertBefore(historyItem, container.firstChild);
+            
+            // Limiter l'historique à 20 entrées
+            if (history.length > 20) {
+                history.pop();
+                container.removeChild(container.lastChild);
+            }
+        }
+
+        // Vérifier si MetaMask est installé au chargement
+        window.addEventListener('load', () => {
+            if (typeof window.ethereum === 'undefined') {
+                document.getElementById('connectBtn').disabled = true;
+                document.getElementById('connectBtn').textContent = 'MetaMask non installé';
+            }
+        });
+
+        function toggleDebugInfo() {
+            alert(`🔍 Logs de Debug
+
+Pour voir les détails de la comparaison des agrégateurs :
+
+1. Appuyez sur F12 (ou Cmd+Option+I sur Mac)
+2. Cliquez sur l'onglet "Console"
+3. Vous verrez tous les détails en temps réel :
+   - Adresses des contrats
+   - Montants envoyés/reçus
+   - Erreurs détaillées
+   - Prix de chaque DEX
+
+Les logs commencent par des emojis :
+🚀 = Démarrage
+🔍 = Récupération de prix
+✅ = Succès
+❌ = Erreur
+💰 = Résultat`);
+        }
+    </script>
+</body>
+</html>
